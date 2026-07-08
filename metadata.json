@@ -1,0 +1,6 @@
+{
+  "name": "FlixOne Player",
+  "description": "Premium Spotify-like offline music player for local audio files with custom database and beautiful design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,64 @@
+package com.example
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModelProvider
+import com.example.ui.screens.MainScreen
+import com.example.ui.theme.MyApplicationTheme
+import com.example.ui.viewmodel.PlayerViewModel
+
+class MainActivity : ComponentActivity() {
+    private lateinit var playerViewModel: PlayerViewModel
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            // Permission is granted, automatically initiate the media scanner!
+            playerViewModel.scanDevice()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        // Initialize the player view model
+        playerViewModel = ViewModelProvider(this)[PlayerViewModel::class.java]
+
+        setContent {
+            MyApplicationTheme {
+                MainScreen(viewModel = playerViewModel)
+            }
+        }
+
+        // Dynamically request local audio access permission on launch
+        checkAndRequestPermissions()
+    }
+
+    private fun checkAndRequestPermissions() {
+        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+
+        when {
+            ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED -> {
+                // Permission is already granted, scan the local device for audio tracks!
+                playerViewModel.scanDevice()
+            }
+            else -> {
+                // Launch the system permission dialog
+                requestPermissionLauncher.launch(permission)
+            }
+        }
+    }
+}
